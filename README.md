@@ -2,7 +2,27 @@
 
 A small CPU-runnable, AI-assisted portfolio experiment demonstrating candidate detection, crop classification and robustness evaluation with entirely generated graphics. It is a separate educational exercise, not a reproduction of the original UTS group assignment, its trained detectors, or its benchmark results.
 
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square) ![OpenCV](https://img.shields.io/badge/OpenCV-Vision-0E7490?style=flat-square) ![Data](https://img.shields.io/badge/Data-Synthetic-475569?style=flat-square)
+
+## At a glance
+
+![Clean versus artificially shifted image evaluation](docs/robustness-comparison.svg)
+
+The chart summarises the committed [metrics](results/metrics.json), not a fresh run. Clean synthetic graphics are deliberately easy; degraded graphics expose the limitations of the colour-and-shape approach.
+
 ## Pipeline
+
+```mermaid
+flowchart TD
+    A["Generated training images"] --> B["HOG crop features"]
+    B --> C["Linear SVM"]
+    D["Independent clean or shifted images"] --> E["HSV + morphology"]
+    E --> F["Candidate boxes"]
+    F --> G["Crop classification"]
+    C --> G
+    G --> H["IoU matching and evaluation"]
+```
+
 
 1. Generate fictional signs on random backgrounds in three categories: prohibitory, mandatory and danger.
 2. Detect candidate regions with HSV colour masks, morphological closing and contour geometry.
@@ -24,6 +44,16 @@ Each evaluation image contains one target. At most one predicted box is matched 
 | Conditional category accuracy | 100.00% | 31.93% |
 
 The clean task is deliberately simple. The shifted results expose substantial false positives and category confusion. These numbers cannot be compared to real traffic-sign benchmarks.
+
+## Repository guide
+
+| File | Purpose |
+| --- | --- |
+| `demo.py` | Synthetic generation, training and inference |
+| `results/metrics.json` | Recorded clean and shifted metrics |
+| `docs/robustness-comparison.svg` | Visual summary of recorded metrics |
+| `tests/test_demo.py` | IoU and candidate detection tests |
+| `requirements.txt` | Dependency versions |
 
 ## Run locally
 
